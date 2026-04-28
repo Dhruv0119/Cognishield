@@ -21,7 +21,7 @@ hour ago? It walks right through.
 
 ## 💡 Solution
 
-PhishGuard AI combines **8 rule-based heuristics** with **Google Gemini AI** 
+CogniShield AI combines **8 rule-based heuristics** with **Google Gemini AI** 
 to detect phishing pages in real time — even ones never seen before — by 
 understanding how a page behaves, not just what URL it has.
 
@@ -80,3 +80,22 @@ Popup shows live gauge + signal breakdown
 | 70 – 100 | 🔴 DANGEROUS | Red banner injected on page |
 
 ---
+## 📁 Project Structure
+phishguard-ai/
+└── extension/
+├── icons/
+│   └── icon48.png       # Extension icon
+├── manifest.json        # Chrome extension config (Manifest V3)
+├── background.js        # Gemini AI engine + service worker
+├── content.js           # Heuristics engine + warning banner
+├── popup.html           # Material Design 3 popup UI
+├── popup.js             # Live gauge + signal cards controller
+└── gemini.js            # Reference file
+---
+
+## 🎨 Design Philosophy
+
+- **Calm Tech** — Invisible when safe, loud when dangerous
+- **Meaningful Friction** — Never blocks, always explains
+- **Transparency First** — Shows exactly which signal triggered the warning
+- **Color-blind Friendly** — Uses shape + icon + text alongside color
