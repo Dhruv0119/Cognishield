@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PhishGuard AI</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0F0F13;
+      --surface:     #1C1C23;
+      --surface-2:   #26262F;
+      --border:      #35353F;
+      --text:        #F1F1F5;
+      --muted:       #8B8B9E;
+
+      --safe:        #1B8A5A;
+      --safe-soft:   #E8F5EE;
+      --warn:        #B45309;
+      --warn-soft:   #FEF3C7;
+      --danger:      #C0152A;
+      --danger-soft: #FEE2E2;
+      --blue:        #1A73E8;
+      --blue-soft:   #E8F0FE;
+
+      --radius-sm:   8px;
+      --radius-md:   14px;
+      --radius-lg:   20px;
+      --transition:  all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      width: 340px;
+      min-height: 420px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shield-wrap {
+      position: relative;
+      width: 36px;
+      height: 36px;
+    }
+
+    .shield-icon {
+      font-size: 28px;
+      line-height: 1;
+      display: block;
+      transition: var(--transition);
+    }
+
+    .shield-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      opacity: 0;
+      animation: none;
+    }
+
+    .scanning .shield-pulse {
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(0.9); opacity: 0.8; }
+      50%  { transform: scale(1.2); opacity: 0.2; }
+      100% { transform: scale(0.9); opacity: 0.8; }
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--text);
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .toggle-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .toggle input { display: none; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 100px;
+      transition: var(--transition);
+    }
+
+    .toggle input:checked ~ .toggle-track {
+      background: var(--safe);
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      background: white;
+      border-radius: 50%;
+      transition: var(--transition);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    .toggle input:checked ~ .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    /* ── Status Card ── */
+    .status-card {
+      margin: 14px 14px 10px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .status-card.safe    { border-color: var(--safe);   background: #0D2416; }
+    .status-card.warning { border-color: var(--warn);   background: #241500; }
+    .status-card.danger  { border-color: var(--danger); background: #240008; }
+    .status-card.scanning{ border-color: var(--blue);   background: #0D1B38; }
+
+    /* ── Gauge ── */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .gauge-svg { overflow: visible; }
+
+    .gauge-bg {
+      fill: none;
+      stroke: var(--surface-2);
+      stroke-width: 10;
+      stroke-linecap: round;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1),
+                  stroke 0.5s ease;
+      transform: rotate(-210deg);
+      transform-origin: center;
+    }
+
+    .gauge-score {
+      font-size: 32px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      fill: var(--text);
+    }
+
+    .gauge-label {
+      font-size: 10px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      fill: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .verdict-badge.safe    { background: #1B8A5A22; color: #4ADE80; border: 1px solid #1B8A5A55; }
+    .verdict-badge.warning { background: #B4530922; color: #FCD34D; border: 1px solid #B4530955; }
+    .verdict-badge.danger  { background: #C0152A22; color: #F87171; border: 1px solid #C0152A55; }
+    .verdict-badge.scanning{ background: #1A73E822; color: #60A5FA; border: 1px solid #1A73E855; }
+
+    /* ── Explanation ── */
+    .explanation {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+      min-height: 36px;
+    }
+
+    /* ── Signal Breakdown ── */
+    .signals-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 0 14px;
+      margin-bottom: 6px;
+    }
+
+    .signals-wrap {
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .signals-wrap::-webkit-scrollbar { width: 3px; }
+    .signals-wrap::-webkit-scrollbar-track { background: transparent; }
+    .signals-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    .signal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .signal-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+    .signal-text {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .signal-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-bottom: 2px;
+    }
+
+    .tag-url     { background: #1A73E822; color: #60A5FA; }
+    .tag-content { background: #B4530922; color: #FCD34D; }
+    .tag-brand   { background: #C0152A22; color: #F87171; }
+
+    .no-signals {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 16px;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .footer-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--safe);
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .footer-text {
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="shield-wrap scanning" id="shieldWrap">
+        <span class="shield-icon">🛡️</span>
+        <div class="shield-pulse"></div>
+      </div>
+      <div class="brand-text">
+        <h1>CogniShield</h1>
+        <p id="headerStatus">Scanning page...</p>
+      </div>
+    </div>
+
+    <div class="toggle-wrap">
+      <span class="toggle-label">Active</span>
+      <label class="toggle">
+        <input type="checkbox" id="protectionToggle" checked />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Status Card -->
+  <div class="status-card scanning" id="statusCard">
+    <div class="gauge-wrap">
+      <svg class="gauge-svg" width="140" height="90" viewBox="0 0 140 90">
+        <!-- Background arc -->
+        <path class="gauge-bg"
+          d="M 15 85 A 55 55 0 1 1 125 85"
+        />
+        <!-- Filled arc -->
+        <path class="gauge-fill" id="gaugeFill"
+          d="M 15 85 A 55 55 0 1 1 125 85"
+        />
+        <!-- Score text -->
+        <text class="gauge-score" id="gaugeScore" x="70" y="70">--</text>
+        <text class="gauge-label" x="70" y="86">RISK SCORE</text>
+      </svg>
+
+      <div class="verdict-badge scanning" id="verdictBadge">
+        <span>⟳</span>
+        <span id="verdictText">Scanning</span>
+      </div>
+
+      <div class="explanation" id="explanation">
+        Gemini AI is analyzing this page for threats...
+      </div>
+    </div>
+  </div>
+
+  <!-- Signal Breakdown -->
+  <div class="signals-title">🔍 Detection Signals</div>
+  <div class="signals-wrap" id="signalsWrap">
+    <div class="no-signals" id="noSignals">Waiting for scan results...</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-dot" id="footerDot"></div>
+    <span class="footer-text" id="footerText">Powered by Gemini AI · Real-time Protection</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
