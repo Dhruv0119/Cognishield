@@ -1,4 +1,4 @@
-# 🛡️ PhishGuard AI
+# 🛡️ CogniShield
 
 > A Chrome extension that acts as a real-time AI security analyst in your 
 > browser — detecting phishing attacks before you become a victim, and 
